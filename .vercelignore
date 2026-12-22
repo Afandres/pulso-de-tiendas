@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+!.env.example
+.venv
+.claude
+CLAUDE.md
+.next
+node_modules
+.vercel
+coverage
+test-results
+playwright-report
+*.db
+*.sqlite
+*.tsbuildinfo
