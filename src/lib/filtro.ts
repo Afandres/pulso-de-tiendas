@@ -20,6 +20,12 @@ export const esquemaFiltro = z
 
 export type Filtro = z.infer<typeof esquemaFiltro>;
 
+/** El chat también puede separar entre semana y fin de semana. */
+export const esquemaConsulta = esquemaFiltro.safeExtend({
+  tipoDia: z.enum(["todos", "entre_semana", "fin_de_semana"]).default("todos"),
+});
+export type Consulta = Filtro & Partial<Pick<z.infer<typeof esquemaConsulta>, "tipoDia">>;
+
 export const FILTRO_COMPLETO: Filtro = {
   desde: PRIMER_DIA,
   hasta: ULTIMO_DIA,

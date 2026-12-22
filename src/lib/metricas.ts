@@ -1,5 +1,5 @@
 import crudo from "@/data/disponibilidad.json";
-import type { Filtro } from "./filtro";
+import type { Consulta, Filtro } from "./filtro";
 import { MINUTO_MS, MINUTOS_DIA, aFecha, aFechaHora, aHora, deFecha, diaSemana } from "./tiempo";
 
 const PASO_MS = 10_000;
@@ -72,14 +72,22 @@ function desviacion(minutos: number[]): number | null {
   return esperado ? real / esperado - 1 : null;
 }
 
-function minutosDe(f: Filtro): number[] {
+function esDelTipo(t: number, tipo: Consulta["tipoDia"]) {
+  const dia = new Date(t).getUTCDay();
+  const finDeSemana = dia === 0 || dia === 6;
+  return tipo === "entre_semana" ? !finDeSemana : tipo === "fin_de_semana" ? finDeSemana : true;
+}
+
+function minutosDe(f: Consulta): number[] {
   const primero = (deFecha(f.desde) - base) / MINUTO_MS;
   const ultimo = (deFecha(f.hasta) - base) / MINUTO_MS + MINUTOS_DIA;
   const lista: number[] = [];
   for (let m = primero; m < ultimo; m++) {
     const hora = Math.floor((m % MINUTOS_DIA) / 60);
     const t = base + m * MINUTO_MS;
-    if (hora >= f.horaInicio && hora < f.horaFin && t + MINUTO_MS > inicioDatos && t <= finDatos) lista.push(m);
+    const enHorario = hora >= f.horaInicio && hora < f.horaFin;
+    const enDatos = t + MINUTO_MS > inicioDatos && t <= finDatos;
+    if (enHorario && enDatos && esDelTipo(t, f.tipoDia)) lista.push(m);
   }
   return lista;
 }
@@ -119,7 +127,7 @@ export function detectarCaidas(desvios: (number | null)[]): { inicio: number; fi
   }, []);
 }
 
-const todasLasCaidas: (Caida & { desdeMin: number; hastaMin: number })[] = detectarCaidas(
+const todasLasCaidas: { caida: Caida; desdeMin: number; hastaMin: number }[] = detectarCaidas(
   porMinuto.map((_, m) => desviacionMinuto(m)),
 ).map(({ inicio, fin }) => {
   let peor = inicio;
@@ -128,7 +136,7 @@ const todasLasCaidas: (Caida & { desdeMin: number; hastaMin: number })[] = detec
   }
   const t = base + inicio * MINUTO_MS;
   const desvio = desviacionMinuto(peor)!;
-  return {
+  const caida: Caida = {
     id: aFechaHora(t),
     fecha: aFecha(t),
     dia: diaSemana(aFecha(t)),
@@ -140,19 +148,18 @@ const todasLasCaidas: (Caida & { desdeMin: number; hastaMin: number })[] = detec
     valorPeor: redondear(porMinuto[peor])!,
     habitualPeor: redondear(habitual[peor])!,
     severidad: desvio <= REGLAS.umbralCritico ? "crítica" : "moderada",
-    desdeMin: inicio,
-    hastaMin: fin,
   };
+  return { caida, desdeMin: inicio, hastaMin: fin };
 });
 
-export function obtenerCaidas(f: Filtro): Caida[] {
+export function obtenerCaidas(f: Consulta): Caida[] {
   const minutos = new Set(minutosDe(f));
   return todasLasCaidas
     .filter((c) => {
       for (let m = c.desdeMin; m <= c.hastaMin; m++) if (minutos.has(m)) return true;
       return false;
     })
-    .map(({ desdeMin: _d, hastaMin: _h, ...caida }) => caida)
+    .map(({ caida }) => caida)
     .sort((a, b) => a.peorDesviacionPct - b.peorDesviacionPct);
 }
 
@@ -172,7 +179,7 @@ function extremos(minutos: number[]) {
   return { max, min };
 }
 
-export function obtenerResumen(f: Filtro) {
+export function obtenerResumen(f: Consulta) {
   const minutos = minutosDe(f);
   const conDatos = minutos.filter((m) => porMinuto[m] !== null);
   const { max, min } = extremos(minutos);
@@ -231,7 +238,7 @@ export function obtenerDias(f: Filtro) {
   return dias;
 }
 
-export function obtenerPerfilHorario(f: Filtro) {
+export function obtenerPerfilHorario(f: Consulta) {
   const horas = new Map<number, number[]>();
   for (const m of minutosDe(f)) {
     const v = porMinuto[m];

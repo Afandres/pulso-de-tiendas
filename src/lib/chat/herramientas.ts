@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PRIMER_DIA, ULTIMO_DIA, esquemaFiltro } from "@/lib/filtro";
+import { PRIMER_DIA, ULTIMO_DIA, esquemaConsulta, esquemaFiltro } from "@/lib/filtro";
 import * as metricas from "@/lib/metricas";
 
 const momento = z.object({
@@ -23,7 +23,7 @@ export const HERRAMIENTAS: Record<string, Herramienta> = {
   resumen_periodo: definir({
     etiqueta: "Calculó el resumen del periodo",
     descripcion: "Promedio, máximo, mínimo, desviación frente a lo habitual y cobertura de un periodo.",
-    esquema: esquemaFiltro,
+    esquema: esquemaConsulta,
     ejecutar: metricas.obtenerResumen,
   }),
   comparar_dias: definir({
@@ -41,7 +41,7 @@ export const HERRAMIENTAS: Record<string, Herramienta> = {
   perfil_horario: definir({
     etiqueta: "Calculó el promedio por hora",
     descripcion: "Promedio de tiendas visibles para cada hora del día. Para saber a qué horas hay más o menos.",
-    esquema: esquemaFiltro,
+    esquema: esquemaConsulta,
     ejecutar: (f) => ({ horas: metricas.obtenerPerfilHorario(f) }),
   }),
   valor_en_momento: definir({

@@ -8,8 +8,8 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "AI Interns Prueba",
-  description: "Prueba técnica AI Interns",
+  title: "Pulso de tiendas",
+  description: "Dashboard de disponibilidad de tiendas con un asistente que responde sobre los datos",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

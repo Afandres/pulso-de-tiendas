@@ -44,7 +44,7 @@
 | S3 | No hay total de tiendas, así que no existe un "% de disponibilidad" real | Se compara con lo habitual a esa misma hora en los otros días, y se rotula como comparación |
 | S4 | Los huecos no indican su causa | Se muestran como "sin datos", nunca como cero ni como caída |
 | S5 | "Hoy" y "ayer" en el chat | Se interpretan respecto al último dato: 11 feb 2026 |
-| S6 | El correo pide enviar a mario.malagon y kiara.osorio; el PDF, a kiara.osorio y paula.rojas | Enviar a los tres |
+| S6 | El correo y el PDF indican destinatarios distintos | Enviar la entrega a todos los indicados |
 
 ## Fuera de alcance
 Autenticación, datos en vivo, base de datos y predicción: el caso no los pide.

@@ -57,6 +57,15 @@ describe("serie y calidad", () => {
   });
 });
 
+describe("tipo de día", () => {
+  it("separa entre semana y fin de semana", () => {
+    const semana = { ...FILTRO_COMPLETO, tipoDia: "entre_semana" as const };
+    const finde = { ...FILTRO_COMPLETO, tipoDia: "fin_de_semana" as const };
+    expect(M.obtenerResumen(semana).maximo?.momento).toBe("2026-02-06 16:01");
+    expect(M.obtenerResumen(finde).maximo?.momento.slice(0, 10)).toBe("2026-02-07");
+  });
+});
+
 describe("filtro", () => {
   it("rechaza fechas fuera de los datos y rangos invertidos", () => {
     expect(esquemaFiltro.safeParse({ desde: "2026-03-01" }).success).toBe(false);
