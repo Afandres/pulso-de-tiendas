@@ -14,3 +14,5 @@ playwright-report
 *.db
 *.sqlite
 *.tsbuildinfo
+data-original
+REQUISITOS.md

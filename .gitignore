@@ -57,3 +57,6 @@ __pycache__/
 
 # plantilla de variables, sin valores
 !.env.example
+
+# csv originales del caso
+/data-original/
