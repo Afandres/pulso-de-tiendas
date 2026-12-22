@@ -132,3 +132,14 @@
     @apply font-sans;
   }
 }
+
+@page {
+  size: 1280px 720px;
+  margin: 0;
+}
+
+@media print {
+  * {
+    print-color-adjust: exact;
+  }
+}
