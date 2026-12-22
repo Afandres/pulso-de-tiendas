@@ -28,6 +28,10 @@ describe("agente", () => {
     expect(r).toMatchObject({ origen: "ia", medicion: { llamadas: 2, tokens: 20 } });
     expect(r.pasos.map((p) => p.herramienta)).toEqual(["resumen_periodo"]);
   });
+  it("sugiere ver el día del que habla la respuesta", async () => {
+    const r = await preguntar("¿Peor caída?", guion(funcion("responder", { respuesta: "Fue el martes 10 de febrero." })));
+    expect(r.filtroSugerido).toMatchObject({ desde: "2026-02-10", hasta: "2026-02-10" });
+  });
   it("devuelve al modelo una cifra inventada para que la corrija", async () => {
     const modelo = guion(
       funcion("responder", { respuesta: "Hubo 9.999.999 tiendas." }),
@@ -37,9 +41,12 @@ describe("agente", () => {
     expect(r.respuesta).toContain("6.198.472");
     expect(modelo).toHaveBeenCalledTimes(2);
   });
-  it("reintenta una vez si el proveedor falla", async () => {
-    const r = await preguntar("Hola", guion(new Error("503"), funcion("responder", { respuesta: "Listo." })));
+  it("reintenta con el segundo modelo si el primero falla", async () => {
+    const modelo = guion(new Error("429"), funcion("responder", { respuesta: "Listo." }));
+    const r = await preguntar("Hola", modelo);
     expect(r.origen).toBe("ia");
+    const [primero, segundo] = modelo.mock.calls.map(([p]) => p.modelo);
+    expect(segundo).not.toBe(primero);
   });
   it("pasa al respaldo si el proveedor sigue fallando", async () => {
     const r = await preguntar("¿Cuál fue la peor caída?", guion(new Error("503"), new Error("503")));

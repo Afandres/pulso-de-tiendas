@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+.venv
+.claude
+.env*
+CLAUDE.md
+data-original
+CORREO.md
+PRESENTACION.md

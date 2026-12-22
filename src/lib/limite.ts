@@ -1,5 +1,5 @@
 const VENTANA_MS = 60_000;
-const MAXIMO = 15;
+const MAXIMO = 10;
 const registro = new Map<string, number[]>();
 
 /** Límite por IP en memoria: protege la cuota de IA. En varias instancias haría falta Redis. */

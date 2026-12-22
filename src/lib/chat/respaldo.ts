@@ -1,6 +1,6 @@
 import { FILTRO_COMPLETO, PRIMER_DIA, ULTIMO_DIA, type Filtro } from "@/lib/filtro";
 import type { Caida, obtenerCalidad, obtenerDias, obtenerPerfilHorario, obtenerResumen, obtenerValorEn } from "@/lib/metricas";
-import { MINUTOS_DIA, MINUTO_MS, aFecha, deFecha, diaSemana, fechaCorta } from "@/lib/tiempo";
+import { MINUTOS_DIA, MINUTO_MS, aFecha, deFecha, diaSemana, fechaLarga } from "@/lib/tiempo";
 import { ejecutarHerramienta, type Paso } from "./herramientas";
 
 // Motor de reglas: responde sin IA usando las mismas herramientas.
@@ -47,7 +47,7 @@ export function responderConReglas(pregunta: string, filtroActivo: Filtro) {
     return terminar("Solo tengo datos del 1 al 11 de febrero de 2026. Prueba con una fecha de ese rango.");
   }
   const f: Filtro = fecha ? { ...FILTRO_COMPLETO, desde: fecha, hasta: fecha } : filtroActivo;
-  const periodo = f.desde === f.hasta ? `El ${fechaCorta(f.desde)}` : `Entre el ${fechaCorta(f.desde)} y el ${fechaCorta(f.hasta)}`;
+  const periodo = f.desde === f.hasta ? `El ${fechaLarga(f.desde)}` : `Entre el ${fechaLarga(f.desde)} y el ${fechaLarga(f.hasta)}`;
   const filtroNuevo = fecha ? f : null;
 
   if (/ciudad|pais|restaurante|tienda (de|del|en|numero|id)\b|bogota|medellin|cali\b|mexico|por tienda|que tienda|cuales tiendas/.test(texto)) {
@@ -61,8 +61,8 @@ export function responderConReglas(pregunta: string, filtroActivo: Filtro) {
     const v = usar<ReturnType<typeof obtenerValorEn>>("valor_en_momento", { fecha, hora });
     return terminar(
       v.valor === null
-        ? `No hay lecturas el ${fechaCorta(fecha)} a las ${hora}. Es un hueco en los datos, no necesariamente una caída.`
-        : `El ${fechaCorta(fecha)} a las ${hora} había ${numero(v.valor)} tiendas visibles${frenteALoHabitual(v.desviacionPct)}.`,
+        ? `No hay lecturas el ${fechaLarga(fecha)} a las ${hora}. Es un hueco en los datos, no necesariamente una caída.`
+        : `El ${fechaLarga(fecha)} a las ${hora} había ${numero(v.valor)} tiendas visibles${frenteALoHabitual(v.desviacionPct)}.`,
       filtroNuevo,
     );
   }
@@ -80,7 +80,7 @@ export function responderConReglas(pregunta: string, filtroActivo: Filtro) {
     if (validos.length) {
       const [mejor, peor] = [validos[0], validos.at(-1)!];
       return terminar(
-        `Frente a lo habitual, el mejor día fue ${fechaCorta(mejor.fecha)}${frenteALoHabitual(mejor.desviacionPct)}. El más bajo fue ${fechaCorta(peor.fecha)}${frenteALoHabitual(peor.desviacionPct)}.`,
+        `Frente a lo habitual, el mejor día fue ${fechaLarga(mejor.fecha)}${frenteALoHabitual(mejor.desviacionPct)}. El más bajo fue ${fechaLarga(peor.fecha)}${frenteALoHabitual(peor.desviacionPct)}.`,
       );
     }
   }
@@ -90,7 +90,7 @@ export function responderConReglas(pregunta: string, filtroActivo: Filtro) {
     if (!caidas.length) return terminar(`${periodo} no detecté caídas de 25 % o más frente a lo habitual.`, filtroNuevo);
     const c = caidas[0];
     return terminar(
-      `${periodo} detecté ${caidas.length} ${caidas.length === 1 ? "caída" : "caídas"}. La más grave fue el ${fechaCorta(c.fecha)}, de ${c.inicio} a ${c.fin}: a las ${c.peorMomento} había ${numero(c.valorPeor)} tiendas visibles, ${pct(c.peorDesviacionPct)} por debajo de lo habitual (${numero(c.habitualPeor)}). Los datos no indican la causa.`,
+      `${periodo} detecté ${caidas.length} ${caidas.length === 1 ? "caída. Fue" : "caídas. La más grave fue"} el ${fechaLarga(c.fecha)}, de ${c.inicio} a ${c.fin}: a las ${c.peorMomento} había ${numero(c.valorPeor)} tiendas visibles, ${pct(c.peorDesviacionPct)} por debajo de lo habitual (${numero(c.habitualPeor)}). Los datos no indican la causa.`,
       { ...FILTRO_COMPLETO, desde: c.fecha, hasta: c.fecha },
     );
   }
@@ -108,7 +108,7 @@ export function responderConReglas(pregunta: string, filtroActivo: Filtro) {
     return terminar(`${periodo} no hay lecturas en ese horario. Amplía el rango del filtro.`);
   }
   return terminar(
-    `${periodo} hubo ${numero(r.promedio)} tiendas visibles en promedio${frenteALoHabitual(r.desviacionPct)}. El pico fue de ${numero(r.maximo.valor)} el ${fechaCorta(r.maximo.momento.slice(0, 10))} a las ${r.maximo.momento.slice(11)}.`,
+    `${periodo} hubo ${numero(r.promedio)} tiendas visibles en promedio${frenteALoHabitual(r.desviacionPct)}. El pico fue de ${numero(r.maximo.valor)} el ${fechaLarga(r.maximo.momento.slice(0, 10))} a las ${r.maximo.momento.slice(11)}.`,
     filtroNuevo,
   );
 }

@@ -15,6 +15,9 @@ export const aFechaHora = (t: number) => `${aFecha(t)} ${aHora(t)}`;
 export const deFecha = (fecha: string) => Date.parse(`${fecha}T00:00:00Z`);
 export const diaSemana = (fecha: string) => DIAS[new Date(deFecha(fecha)).getUTCDay()];
 
+/** martes 10 de febrero (todos los datos son de febrero) */
+export const fechaLarga = (fecha: string) => `${diaSemana(fecha)} ${Number(fecha.slice(8))} de febrero`;
+
 /** mar 10 feb */
 export function fechaCorta(fecha: string) {
   const d = new Date(deFecha(fecha));

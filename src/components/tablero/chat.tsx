@@ -148,7 +148,7 @@ export function Chat({ filtro, abierto, alCerrar, alAplicarFiltro, pregunta }: P
           ) : e.error ? (
             <p key={i} role="alert" className="flex gap-2 text-base text-destructive"><TriangleAlert aria-hidden className="mt-1 size-4 shrink-0" />{e.texto}</p>
           ) : (
-            <Respuesta key={i} entrada={e} alAplicarFiltro={(f) => { alAplicarFiltro(f); alCerrar(); }} />
+            <Respuesta key={i} entrada={e} filtro={filtro} alAplicarFiltro={(f) => { alAplicarFiltro(f); alCerrar(); }} />
           ),
         )}
         {pensando && (
@@ -201,13 +201,13 @@ function Sugerencias({ preguntas, alElegir }: { preguntas: string[]; alElegir: (
   );
 }
 
-function Respuesta({ entrada, alAplicarFiltro }: { entrada: Entrada; alAplicarFiltro: (f: Filtro) => void }) {
+function Respuesta({ entrada, filtro, alAplicarFiltro }: { entrada: Entrada; filtro: Filtro; alAplicarFiltro: (f: Filtro) => void }) {
   const d = entrada.detalle!;
   const { medicion: m } = d;
   return (
     <div className="space-y-2.5">
       <p className="text-base leading-relaxed whitespace-pre-line">{entrada.texto}</p>
-      {d.filtroSugerido && (
+      {d.filtroSugerido && describir(d.filtroSugerido) !== describir(filtro) && (
         <Button variant="outline" className="h-10" onClick={() => alAplicarFiltro(d.filtroSugerido!)}>
           <LineChart aria-hidden /> Ver {describir(d.filtroSugerido)}
         </Button>

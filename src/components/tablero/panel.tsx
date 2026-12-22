@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { FILTRO_COMPLETO, type Filtro } from "@/lib/filtro";
 import { formatoPct } from "@/lib/formato";
 import type { Tablero } from "@/lib/metricas";
-import { diaSemana, fechaCorta } from "@/lib/tiempo";
+import { fechaCorta, fechaLarga } from "@/lib/tiempo";
 import { Chat, type PreguntaExterna } from "./chat";
 import { Detalle } from "./detalle";
 import { Filtros } from "./filtros";
@@ -24,11 +24,10 @@ function titular({ resumen, caidas, filtro }: Tablero): string {
   if (resumen.promedio === null) return "No hay lecturas en este periodo";
   if (caidas.length) {
     const c = caidas[0];
-    const dia = Number(c.fecha.slice(8));
-    return `El ${c.dia} ${dia} de febrero las tiendas visibles estuvieron hasta ${formatoPct(c.peorDesviacionPct)} por debajo de lo habitual`;
+    return `El ${fechaLarga(c.fecha)} las tiendas visibles estuvieron hasta ${formatoPct(c.peorDesviacionPct)} por debajo de lo habitual`;
   }
   const periodo =
-    filtro.desde === filtro.hasta ? `El ${diaSemana(filtro.desde)} ${Number(filtro.desde.slice(8))} de febrero` : "En este periodo";
+    filtro.desde === filtro.hasta ? `El ${fechaLarga(filtro.desde)}` : "En este periodo";
   return `${periodo} no hubo caídas fuertes de tiendas visibles`;
 }
 
@@ -39,6 +38,7 @@ export function Panel({ inicial }: { inicial: Tablero }) {
   const [chatAbierto, setChatAbierto] = useState(false);
   const [pregunta, setPregunta] = useState<PreguntaExterna | null>(null);
   const peticion = useRef<AbortController | null>(null);
+  const seccionGrafica = useRef<HTMLElement>(null);
 
   const aplicar = useCallback(async (nuevo: Filtro) => {
     peticion.current?.abort();
@@ -56,6 +56,15 @@ export function Panel({ inicial }: { inicial: Tablero }) {
       if (!control.signal.aborted) setEstado("error");
     }
   }, []);
+
+  const aplicarYMostrar = useCallback(
+    (nuevo: Filtro) => {
+      void aplicar(nuevo);
+      const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      seccionGrafica.current?.scrollIntoView({ behavior: reducido ? "auto" : "smooth", block: "start" });
+    },
+    [aplicar],
+  );
 
   useEffect(() => () => peticion.current?.abort(), []);
 
@@ -81,7 +90,7 @@ export function Panel({ inicial }: { inicial: Tablero }) {
         </header>
 
         <div className="-mt-20 space-y-5 px-3 sm:px-5 lg:px-5">
-          <section aria-label="Disponibilidad en el tiempo" aria-busy={cargando} className="rounded-2xl bg-card p-4 shadow-[0_12px_32px_-16px_rgba(120,30,8,0.35)] sm:p-6">
+          <section ref={seccionGrafica} aria-label="Disponibilidad en el tiempo" aria-busy={cargando} className="scroll-mt-4 rounded-2xl bg-card p-4 shadow-[0_12px_32px_-16px_rgba(120,30,8,0.35)] sm:p-6">
             <Filtros filtro={filtro} alCambiar={aplicar} />
             {estado === "error" ? (
               <Aviso icono={<WifiOff aria-hidden />} titulo="No se pudieron cargar los datos" texto="Revisa tu conexión y vuelve a intentarlo.">
@@ -115,13 +124,13 @@ export function Panel({ inicial }: { inicial: Tablero }) {
               <MapaCalor
                 dias={tablero.mapaCalor}
                 alElegir={(fecha, hora) =>
-                  aplicar({ desde: fecha, hasta: fecha, horaInicio: Math.max(0, hora - 1), horaFin: Math.min(24, hora + 2) })
+                  aplicarYMostrar({ desde: fecha, hasta: fecha, horaInicio: Math.max(0, hora - 1), horaFin: Math.min(24, hora + 2) })
                 }
               />
               <Detalle
                 caidas={tablero.caidas}
                 dias={tablero.dias}
-                alVer={(fecha) => aplicar({ ...FILTRO_COMPLETO, desde: fecha, hasta: fecha })}
+                alVer={(fecha) => aplicarYMostrar({ ...FILTRO_COMPLETO, desde: fecha, hasta: fecha })}
                 alPreguntar={(c) => preguntar(`¿Qué pasó en la caída del ${fechaCorta(c.fecha)} a las ${c.inicio}?`)}
               />
             </div>
@@ -129,7 +138,7 @@ export function Panel({ inicial }: { inicial: Tablero }) {
         </div>
       </main>
 
-      <Chat filtro={filtro} abierto={chatAbierto} alCerrar={() => setChatAbierto(false)} alAplicarFiltro={aplicar} pregunta={pregunta} />
+      <Chat filtro={filtro} abierto={chatAbierto} alCerrar={() => setChatAbierto(false)} alAplicarFiltro={aplicarYMostrar} pregunta={pregunta} />
       {!chatAbierto && (
         <Button onClick={() => setChatAbierto(true)} className="fixed right-4 bottom-4 z-30 h-14 rounded-full px-5 text-base shadow-lg lg:hidden">
           <MessageCircle aria-hidden className="size-5" /> Preguntar
