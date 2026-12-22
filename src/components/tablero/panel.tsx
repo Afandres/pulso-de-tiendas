@@ -93,7 +93,7 @@ export function Panel({ inicial }: { inicial: Tablero }) {
 
         <div className="-mt-18 space-y-5 px-3 sm:px-5 lg:px-5">
           <section ref={seccionGrafica} aria-label="Disponibilidad en el tiempo" aria-busy={cargando} className="scroll-mt-4 rounded-2xl bg-card p-4 shadow-[0_12px_32px_-16px_rgba(120,30,8,0.35)] sm:p-6">
-            <Filtros filtro={filtro} alCambiar={aplicar} />
+            <Filtros filtro={filtro} alCambiar={aplicar} alResumir={() => preguntar(`Resume lo más importante de este periodo: ${periodo(filtro)}`)} />
             {estado === "error" ? (
               <Aviso icono={<WifiOff aria-hidden />} titulo="No se pudieron cargar los datos" texto="Revisa tu conexión y vuelve a intentarlo.">
                 <Button onClick={() => aplicar(filtro)}>

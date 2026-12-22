@@ -1,4 +1,4 @@
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FILTRO_COMPLETO, PRIMER_DIA, ULTIMO_DIA, type Filtro } from "@/lib/filtro";
 import { MINUTOS_DIA, MINUTO_MS, aFecha, deFecha, fechaCorta } from "@/lib/tiempo";
@@ -10,7 +10,9 @@ const DIAS = Array.from(
 const HORAS = Array.from({ length: 25 }, (_, h) => h);
 const hora = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
-export function Filtros({ filtro, alCambiar }: { filtro: Filtro; alCambiar: (f: Filtro) => void }) {
+type Props = { filtro: Filtro; alCambiar: (f: Filtro) => void; alResumir: () => void };
+
+export function Filtros({ filtro, alCambiar, alResumir }: Props) {
   const completo = Object.entries(FILTRO_COMPLETO).every(([k, v]) => filtro[k as keyof Filtro] === v);
   return (
     <div role="group" aria-label="Filtros" className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
@@ -31,6 +33,9 @@ export function Filtros({ filtro, alCambiar }: { filtro: Filtro; alCambiar: (f: 
           <RotateCcw aria-hidden /> Ver todo el periodo
         </Button>
       )}
+      <Button className="col-span-2 h-11 rounded-xl px-3 text-base font-semibold sm:ml-auto" onClick={alResumir}>
+        <Sparkles aria-hidden /> Resumir con IA
+      </Button>
     </div>
   );
 }
