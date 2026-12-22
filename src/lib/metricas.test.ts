@@ -47,6 +47,10 @@ describe("serie y calidad", () => {
     expect(M.obtenerSerie(FILTRO_COMPLETO).puntos.length).toBeLessThanOrEqual(420);
     expect(M.obtenerSerie(dia("2026-02-10", 15, 17)).minutosPorPunto).toBe(1);
   });
+  it("ubica la hora con más tiendas entre semana en las 17:00", () => {
+    const perfil = M.obtenerPerfilHorario({ ...FILTRO_COMPLETO, tipoDia: "entre_semana" });
+    expect(perfil.reduce((a, b) => (b.promedio > a.promedio ? b : a)).hora).toBe(17);
+  });
   it("lista los huecos de madrugada", () => {
     const { huecos } = M.obtenerCalidad(FILTRO_COMPLETO);
     expect(huecos[0].minutos).toBeGreaterThan(360);

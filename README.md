@@ -14,8 +14,9 @@ Una persona de operaciones necesita saber rápido si la disponibilidad está nor
 
 ## Solución
 
-- **Titular automático** con el hallazgo principal del periodo filtrado.
+- **Indicadores** del periodo filtrado: promedio, pico, diferencia frente a lo habitual, caídas y tiempo con lecturas.
 - **Gráfica** de lo real contra lo habitual a esa hora, con las caídas resaltadas.
+- **Promedio por hora del día**, para ver a qué horas hay más tiendas visibles.
 - **Mapa de calor** por día y hora; cada celda lleva a ese momento.
 - **Tabla** de caídas y resumen día por día.
 - **Chatbot** que conoce el filtro activo, muestra cómo obtuvo cada respuesta y puede llevar el dashboard al día del que habla.

@@ -318,6 +318,7 @@ export function obtenerTablero(f: Filtro) {
     resumen: obtenerResumen(f),
     serie: obtenerSerie(f),
     caidas: obtenerCaidas(f),
+    perfilHorario: obtenerPerfilHorario(f),
     mapaCalor: obtenerMapaCalor(f),
     dias: obtenerDias(f),
   };

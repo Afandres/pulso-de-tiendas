@@ -1,14 +1,14 @@
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { formatoCorto, formatoEntero, formatoPct, formatoPctSigno } from "@/lib/formato";
-import type { Tablero } from "@/lib/metricas";
+import type { Caida, Tablero } from "@/lib/metricas";
 import { fechaCorta } from "@/lib/tiempo";
 
-export function Indicadores({ resumen: r }: { resumen: Tablero["resumen"] }) {
+export function Indicadores({ resumen: r, peorCaida }: { resumen: Tablero["resumen"]; peorCaida?: Caida }) {
   const baja = (r.desviacionPct ?? 0) < 0;
   const Icono = baja ? TrendingDown : TrendingUp;
   return (
-    <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 xl:grid-cols-4">
-      <Dato nombre="Promedio de tiendas visibles" valor={formatoCorto(r.promedio)} nota={formatoEntero(r.promedio)} />
+    <dl className="mt-6 grid grid-cols-2 gap-x-5 gap-y-5 sm:grid-cols-3 xl:grid-cols-5">
+      <Dato nombre="Promedio visible" valor={formatoCorto(r.promedio)} nota={formatoEntero(r.promedio)} />
       <Dato
         nombre="Pico"
         valor={formatoCorto(r.maximo?.valor ?? null)}
@@ -20,7 +20,12 @@ export function Indicadores({ resumen: r }: { resumen: Tablero["resumen"] }) {
         nota={r.desviacionPct === null ? "Se compara desde las 08:30" : baja ? "Por debajo" : "Igual o por encima"}
         icono={r.desviacionPct !== null && <Icono aria-hidden className={baja ? "size-5 text-destructive" : "size-5 text-success"} />}
       />
-      <Dato nombre="Tiempo con lecturas" valor={formatoPct(r.coberturaPct)} nota="El resto son huecos del monitoreo" />
+      <Dato
+        nombre="Caídas detectadas"
+        valor={String(r.totalCaidas)}
+        nota={peorCaida ? `La mayor, ${fechaCorta(peorCaida.fecha)}` : "Ninguna de 25 % o más"}
+      />
+      <Dato nombre="Tiempo con lecturas" valor={formatoPct(r.coberturaPct)} nota="El resto son huecos" />
     </dl>
   );
 }

@@ -6,9 +6,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FILTRO_COMPLETO, type Filtro } from "@/lib/filtro";
-import { formatoPct } from "@/lib/formato";
 import type { Tablero } from "@/lib/metricas";
 import { fechaCorta, fechaLarga } from "@/lib/tiempo";
+import { AvisoCaidas } from "./aviso-caidas";
 import { Chat, type PreguntaExterna } from "./chat";
 import { Detalle } from "./detalle";
 import { Filtros } from "./filtros";
@@ -19,16 +19,15 @@ const Grafica = dynamic(() => import("./grafica").then((m) => m.Grafica), {
   ssr: false,
   loading: () => <Skeleton className="h-[300px] w-full rounded-xl" />,
 });
+const PerfilHorario = dynamic(() => import("./perfil-horario").then((m) => m.PerfilHorario), {
+  ssr: false,
+  loading: () => <Skeleton className="h-[340px] w-full rounded-2xl" />,
+});
 
-function titular({ resumen, caidas, filtro }: Tablero): string {
-  if (resumen.promedio === null) return "No hay lecturas en este periodo";
-  if (caidas.length) {
-    const c = caidas[0];
-    return `El ${fechaLarga(c.fecha)} las tiendas visibles estuvieron hasta ${formatoPct(c.peorDesviacionPct)} por debajo de lo habitual`;
-  }
-  const periodo =
-    filtro.desde === filtro.hasta ? `El ${fechaLarga(filtro.desde)}` : "En este periodo";
-  return `${periodo} no hubo caídas fuertes de tiendas visibles`;
+function periodo({ desde, hasta, horaInicio, horaFin }: Filtro): string {
+  const fechas =
+    desde === hasta ? `${fechaLarga(desde)} de 2026` : `Del ${Number(desde.slice(8))} al ${Number(hasta.slice(8))} de febrero de 2026`;
+  return horaInicio === 0 && horaFin === 24 ? fechas : `${fechas}, de ${horaInicio}:00 a ${horaFin}:00`;
 }
 
 export function Panel({ inicial }: { inicial: Tablero }) {
@@ -75,21 +74,24 @@ export function Panel({ inicial }: { inicial: Tablero }) {
 
   const cargando = estado === "cargando";
   const vacio = tablero.resumen.promedio === null;
+  const unSoloDia = tablero.filtro.desde === tablero.filtro.hasta;
+  const verDia = (fecha: string) => aplicarYMostrar({ ...FILTRO_COMPLETO, desde: fecha, hasta: fecha });
 
   return (
     <div className="mx-auto w-full max-w-[1480px] lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-5 lg:p-5">
       <main className="min-w-0 pb-24 lg:pb-0">
-        <header className="bg-brand px-5 pt-5 pb-28 text-white lg:rounded-2xl lg:px-8 lg:pt-6">
+        <header className="bg-brand px-5 pt-5 pb-24 text-white lg:rounded-2xl lg:px-8 lg:pt-6">
           <p className="flex items-center gap-2 text-xl font-bold">
             <Activity aria-hidden className="size-6" strokeWidth={2.5} />
             Pulso de tiendas
           </p>
-          <h1 aria-live="polite" className="mt-8 max-w-[24ch] text-3xl leading-[1.12] font-extrabold tracking-tight text-balance sm:max-w-[30ch] sm:text-4xl xl:text-5xl">
-            {titular(tablero)}
-          </h1>
+          <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <h1 className="text-[1.7rem] leading-tight font-extrabold tracking-tight sm:text-4xl">Disponibilidad de tiendas</h1>
+            <p aria-live="polite" className="text-xl font-bold first-letter:uppercase">{periodo(tablero.filtro)}</p>
+          </div>
         </header>
 
-        <div className="-mt-20 space-y-5 px-3 sm:px-5 lg:px-5">
+        <div className="-mt-18 space-y-5 px-3 sm:px-5 lg:px-5">
           <section ref={seccionGrafica} aria-label="Disponibilidad en el tiempo" aria-busy={cargando} className="scroll-mt-4 rounded-2xl bg-card p-4 shadow-[0_12px_32px_-16px_rgba(120,30,8,0.35)] sm:p-6">
             <Filtros filtro={filtro} alCambiar={aplicar} />
             {estado === "error" ? (
@@ -113,14 +115,16 @@ export function Panel({ inicial }: { inicial: Tablero }) {
               </Aviso>
             ) : (
               <>
-                <Indicadores resumen={tablero.resumen} />
-                <Grafica serie={tablero.serie} caidas={tablero.caidas} unSoloDia={tablero.filtro.desde === tablero.filtro.hasta} />
+                <Indicadores resumen={tablero.resumen} peorCaida={tablero.caidas[0]} />
+                <AvisoCaidas caidas={tablero.caidas} unSoloDia={unSoloDia} alVer={verDia} />
+                <Grafica serie={tablero.serie} caidas={tablero.caidas} unSoloDia={unSoloDia} />
               </>
             )}
           </section>
 
           {estado !== "error" && !vacio && (
             <div className={cargando ? "pointer-events-none space-y-5 opacity-50" : "space-y-5"}>
+              <PerfilHorario horas={tablero.perfilHorario} />
               <MapaCalor
                 dias={tablero.mapaCalor}
                 alElegir={(fecha, hora) =>
@@ -130,7 +134,7 @@ export function Panel({ inicial }: { inicial: Tablero }) {
               <Detalle
                 caidas={tablero.caidas}
                 dias={tablero.dias}
-                alVer={(fecha) => aplicarYMostrar({ ...FILTRO_COMPLETO, desde: fecha, hasta: fecha })}
+                alVer={verDia}
                 alPreguntar={(c) => preguntar(`¿Qué pasó en la caída del ${fechaCorta(c.fecha)} a las ${c.inicio}?`)}
               />
             </div>

@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import capturaCaida from "../../../docs/capturas/caida.png";
+import capturaChat from "../../../docs/capturas/chat.png";
+import capturaDashboard from "../../../docs/capturas/dashboard.png";
 import evaluacion from "../../../evaluacion/resultados.json";
 import { Teclado } from "./teclado";
 
@@ -40,12 +43,12 @@ export default function Presentacion() {
       </Lamina>
 
       <Lamina titulo="El martes 10 llegaron a faltar 7 de cada 10 tiendas habituales">
-        <Image src="/presentacion/caida.png" alt="Gráfica del 10 de febrero con la caída entre las 15:26 y las 16:38" width={912} height={420} className="mx-auto h-[52dvh] w-auto print:h-[400px]" />
+        <Image src={capturaCaida} alt="Gráfica del 10 de febrero con la caída entre las 15:26 y las 16:38" className="mx-auto h-[52dvh] w-auto print:h-[400px]" />
         <p className="mt-6 text-2xl text-muted-foreground">A las 16:18 había 1,66 millones visibles. Lo habitual a esa hora son 5,62 millones.</p>
       </Lamina>
 
       <Lamina titulo="Una pantalla: ver el problema y preguntar por él">
-        <Image src="/presentacion/dashboard.png" alt="Dashboard con titular, filtros, indicadores, gráfica y chat" width={1440} height={900} className="mx-auto h-[62dvh] w-auto rounded-xl border print:h-[480px]" />
+        <Image src={capturaDashboard} alt="Dashboard con titular, filtros, indicadores, gráfica y chat" className="mx-auto h-[62dvh] w-auto rounded-xl border print:h-[480px]" />
       </Lamina>
 
       <Lamina titulo="El dashboard y el chat usan el mismo cálculo">
@@ -72,7 +75,7 @@ export default function Presentacion() {
             <li>Un verificador busca cada cifra en los datos. Si no existe, la devuelve para corregir.</li>
             <li>Si los dos modelos fallan, responden reglas con las mismas herramientas.</li>
           </ol>
-          <Image src="/presentacion/chat.png" alt="Chat con una respuesta y el detalle de cómo se obtuvo" width={380} height={860} className="mx-auto h-[64dvh] w-auto rounded-xl border print:h-[490px]" />
+          <Image src={capturaChat} alt="Chat con una respuesta y el detalle de cómo se obtuvo" className="mx-auto h-[64dvh] w-auto rounded-xl border print:h-[490px]" />
         </div>
       </Lamina>
 
